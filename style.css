@@ -1,0 +1,73 @@
+:root{color-scheme:dark;--bg:#14121f;--fg:#f4f1ff;--card:#221f33;--muted:#bdb6d6;--line:#423c60;--alt:#37314f;--hl:#ffd166}
+:root[data-theme="light"]{color-scheme:light;--bg:#eeebfb;--fg:#1d1933;--card:#ffffff;--muted:#575073;--line:#cbc4e8;--alt:#e4dffa;--hl:#9a5b00}
+.code{letter-spacing:8px;direction:ltr;user-select:all}
+main{margin-top:auto}body>main:last-of-type{margin-bottom:auto}
+.side{width:100%;max-width:420px;margin-bottom:auto}
+.log{max-height:180px;overflow-y:auto;text-align:start;overflow-wrap:anywhere}
+.side form{display:flex;gap:8px}.side input{flex:1;min-width:0}
+.bomb{font-size:5rem;animation:pulse .6s infinite}
+.question{font-size:1.4rem;font-weight:700;line-height:1.5;color:var(--hl)}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Baloo Bhaijaan 2",system-ui,sans-serif;font-size:1.05rem;background:var(--bg);color:var(--fg);min-height:100vh;display:flex;flex-direction:column;align-items:center;gap:14px;padding:20px 16px}
+main{width:100%;max-width:420px;text-align:center;display:flex;flex-direction:column;gap:14px;justify-content:center}
+h1{font-size:2.2rem}h2{font-size:1.4rem}
+p{color:var(--muted);line-height:1.5}
+.card{background:var(--card);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:12px}
+label{text-align:start;font-size:.9rem;color:var(--muted)}
+input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font-size:1rem;font-family:inherit}
+button{font-family:inherit;padding:13px;border:0;border-radius:12px;background:#7c5cff;color:#fff;font-size:1.05rem;font-weight:700;cursor:pointer}
+button.alt{background:var(--alt);color:var(--fg)}
+.big{font-size:2rem;font-weight:800;color:var(--hl)}
+.spy{color:#ff5d73}
+.time{font-size:3.5rem;font-weight:800;font-variant-numeric:tabular-nums}
+.card{animation:in .45s cubic-bezier(.2,.9,.3,1.2)}
+.card>*{animation:up .4s both}
+.card>*:nth-child(2){animation-delay:.06s}
+.card>*:nth-child(3){animation-delay:.12s}
+.card>*:nth-child(4){animation-delay:.18s}
+.card>*:nth-child(n+5){animation-delay:.24s}
+button{transition:transform .15s,filter .15s}
+button:hover{filter:brightness(1.15)}
+button:active{transform:scale(.95)}
+.card>.big{animation:pop .6s both}
+.card>.spy{animation:pop .4s both,shake .5s .4s}
+.card>h1{animation:float 2.5s ease-in-out infinite}
+.card>.time.hurry{color:#ff5d73;animation:pulse 1s infinite}
+.confetti{position:fixed;top:-20px;width:9px;height:14px;pointer-events:none;animation:fall linear forwards}
+@keyframes in{from{opacity:0;transform:translateY(30px) scale(.94)}}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}
+@keyframes pop{0%{opacity:0;transform:scale(.3) rotate(-8deg)}70%{opacity:1;transform:scale(1.15)}}
+@keyframes shake{25%{transform:translateX(-10px)}50%{transform:translateX(10px)}75%{transform:translateX(-6px)}}
+@keyframes float{50%{transform:translateY(-8px)}}
+@keyframes pulse{50%{transform:scale(1.15)}}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+#splash{position:fixed;inset:0;z-index:9;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;overflow:hidden;cursor:pointer;transition:opacity .5s}
+#splash.hide{opacity:0;pointer-events:none}
+#splash::before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,#7c5cff66,transparent 70%);animation:scan 2.4s ease-in-out infinite}
+#splash .spyicon{font-size:6rem;position:relative;animation:drop .9s cubic-bezier(.3,1.6,.5,1) both}
+#splash .word{display:flex;position:relative;font-size:2.8rem;font-weight:800}
+#splash .word span{animation:letter .5s both}
+#splash small{position:relative;color:var(--muted);animation:up .6s 1.5s both}
+@keyframes drop{from{opacity:0;transform:translateY(-60vh) rotate(-30deg)}}
+@keyframes letter{from{opacity:0;transform:translateY(40px) rotate(20deg)}}
+@keyframes scan{0%,100%{transform:translateX(-90px) scale(.8)}50%{transform:translateX(90px) scale(1.2)}}
+#alert{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;overflow:hidden;cursor:pointer;background:radial-gradient(circle,#e11d2e,#4a0008 60%,#000);animation:fade .25s both}
+#alert::before{content:"";position:absolute;left:0;right:0;top:50%;height:190px;margin-top:-95px;background:#ff1f35;box-shadow:0 0 70px #ff1f35;animation:slash .4s .1s both}
+#alert div{position:relative;font-weight:900;color:#fff;text-shadow:0 4px 0 #000}
+#alert .icon{font-size:5rem;animation:zoom .6s .2s both}
+#alert .title{font-size:3rem;letter-spacing:4px;animation:zoom .5s .45s both,shake .5s .95s}
+#alert .sub{font-size:1.1rem;animation:up .5s 1s both}
+#alert.blue{background:radial-gradient(circle,#1d6fe1,#001a4a 60%,#000)}
+#alert.blue::before{background:#1f8bff;box-shadow:0 0 70px #1f8bff}
+#alert.blue .title{animation:zoom .5s .45s both;letter-spacing:1px}
+#alert.gold{background:radial-gradient(circle,#c97a00,#3d2000 60%,#000)}
+#alert.gold::before{background:#ff9f1a;box-shadow:0 0 70px #ff9f1a}
+#alert.gold .title{animation:zoom .5s .45s both;letter-spacing:1px}
+@keyframes fade{from{opacity:0}}
+@keyframes slash{from{transform:scaleX(0)}}
+@keyframes zoom{from{opacity:0;transform:scale(4)}}
+@media (prefers-reduced-motion:reduce){#alert,#alert *,#alert::before{animation:none!important}#splash{display:none!important}*{animation:none!important;transition:none!important}.confetti{display:none}}
+.langs{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:12px}
+.langs button{flex:1;padding:10px 4px;font-size:.9rem}
+[dir=rtl] #alert .title,[dir=rtl] #alert.blue .title{letter-spacing:0}

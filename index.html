@@ -1,0 +1,860 @@
+<!doctype html>
+<html lang="ary-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ljasous</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+const LANGS = {
+ar: {
+  dir: "rtl", title: "الجاسوس", tagline: "شكون فيكم؟...",
+  story: "بيناتكم واحد مخبي... كلشي عارف الكلمة السرية، غير هو. كيهضر بحالكم، كيضحك بحالكم، وكيتسنى غلطة وحدة.",
+  ready: "واش غتشدوه؟",
+  r1: "1️⃣ كل واحد كيشوف الدور ديالو بوحدو.", r2: "2️⃣ وصفو الكلمة بلا ما تقولوها.", r3: "3️⃣ صوتو على لي شاكين فيه. إلا تشد الجاسوس وعرف الكلمة، كيربح!",
+  go: "يالاه نبداو 🚀", sub: "كلشي كيعرف الكلمة، غير الجاسوس. قلبو عليه!",
+  nPlayers: "شحال من لاعب؟", nSpies: "شحال من جاسوس؟ (2 خاصهم 6 ديال اللاعبين)", catLabel: "نوع الكلمات",
+  minsLabel: "وقت الهضرة (دقايق)", foolLabel: "كاين الحمق 🤡؟ (4 لاعبين على الأقل)", no: "لا", yes: "آه",
+  soundOn: "🔊 الصوت: خدام", soundOff: "🔇 الصوت: طافي", namesLabel: "السميات (اختياري، فرق بيناتهم بفاصلة)", namesPh: "أحمد، سارة، ياسين...",
+  how: "❓ كيفاش تلعب", start: "بدا اللعب", errSpies: "2 جواسيس خاصهم 6 ديال اللاعبين على الأقل.", errFool: "الحمق خاصو 4 ديال اللاعبين على الأقل.",
+  player: "لاعب", pass: "عطي التيليفون ل", noPeek: "ما يخلي حتى واحد يشوف.", show: "وريني الدور ديالي",
+  youSpy: "نتا الجاسوس 🕵️", spyTitle: "جاسوس", spyInfo: c => "ما عندكش الكلمة. النوع ديالها: " + c + ". حاول ما تبانش!",
+  wordInfo: "هادي هي الكلمة. ما تقولهاش!", foolInfo: "نتا الحمق 🤡: حاول تبان جاسوس باش يخرجوك، وتربح بوحدك!",
+  secret: "ما تعلم حتى واحد... 🤫", hunt: "هادي الكلمة. قلب على الجاسوس! 🔍", foolAlert: "نتا الحمق! خليهم يخرجوك 😈", next: "خبي ودوز",
+  talk: "وقت الهضرة 💬", talkInfo: "كل واحد يسول ولا يوصف بلا ما يقول الكلمة. يبدا: ", over: "سالينا!", toVote: "دوزو للتصويت",
+  who: "شكون الجاسوس؟ 🗳️", agree: "تافقو وكليكيو على واحد.", backTalk: "رجع للهضرة",
+  wasSpy: n => "✅ " + n + " كان جاسوس!", notSpy: n => "❌ " + n + " ما كانش جاسوس", more: "مازال شي جاسوس بيناتكم...", cont: "كملو",
+  caught: n => "✅ " + n + " تشد!", last: "آخر فرصة: الجاسوس يقول الكلمة بصوت عالي.", reveal: "بين الكلمة", wordIs: "الكلمة هي",
+  knew: "واش الجاسوس عرفها؟", yesKnew: "آه، عرفها", noKnew: "لا، غلط", whyKnew: "الجاسوس عرف الكلمة.", whyCaught: "شديتو الجاسوس كامل.",
+  whyWas: n => n + " كان جاسوس.", whyNot: n => n + " ما كانش جاسوس.", whyFool: n => n + " كان الحمق، وهادشي لي بغا!",
+  winTitle: "🎉 ربحتو!", loseTitle: "🕵️ الجاسوس ربح!", foolTitle: "🤡 الحمق ربح!", spiesAre: "الجواسيس: ", wordWas: "الكلمة: ",
+  again: "عاود بنفس المجموعة", lobby: "↩ رجع للوبي", sure: "برك عاود باش تأكد ✔",
+  cats: ["بلايص","ماكلة","حيوانات","حوايج"],
+  words: [["الحمام","السوق","المدرسة","السبيطار","البلاج","الجامع","القهوة","لاكار","الستاد","العرس","السينما","المطعم"],
+    ["كسكسو","طاجين","بسطيلة","حريرة","مسمن","شباكية","رفيسة","زعلوك","سردين","أتاي","بيتزا","بغرير"],
+    ["مش","كلب","جمل","سبع","فيل","حمار","دجاجة","حوت","قرد","فكرون","نمر","فار"],
+    ["تيليفون","ساروت","مراية","بيكالة","تلاجة","كرسي","صباط","مظل","مكانة","تلفازة","مقص","مخدة"]]
+},
+fr: {
+  dir: "ltr", title: "L'Espion", tagline: "Qui parmi vous ?...",
+  story: "L'un de vous se cache... Tout le monde connaît le mot secret, sauf lui. Il parle comme vous, rit comme vous et attend une seule erreur.",
+  ready: "Allez-vous le démasquer ?",
+  r1: "1️⃣ Chacun regarde son rôle en secret.", r2: "2️⃣ Décrivez le mot sans le dire.", r3: "3️⃣ Votez contre le suspect. Si l'espion est démasqué mais devine le mot, il gagne !",
+  go: "C'est parti 🚀", sub: "Tout le monde connaît le mot, sauf l'espion. Trouvez-le !",
+  nPlayers: "Combien de joueurs ?", nSpies: "Combien d'espions ? (2 à partir de 6 joueurs)", catLabel: "Catégorie",
+  minsLabel: "Temps de discussion (minutes)", foolLabel: "Avec le fou 🤡 ? (4 joueurs minimum)", no: "Non", yes: "Oui",
+  soundOn: "🔊 Sons : activés", soundOff: "🔇 Sons : coupés", namesLabel: "Prénoms (facultatif, séparés par des virgules)", namesPh: "Ahmed, Sara, Yassine...",
+  how: "❓ Comment jouer", start: "Commencer", errSpies: "Il faut au moins 6 joueurs pour 2 espions.", errFool: "Il faut au moins 4 joueurs pour le fou.",
+  player: "Joueur", pass: "Passez le téléphone à", noPeek: "Personne d'autre ne regarde.", show: "Voir mon rôle",
+  youSpy: "Tu es l'ESPION 🕵️", spyTitle: "ESPION", spyInfo: c => "Tu n'as pas le mot. Catégorie : " + c + ". Ne te fais pas repérer !",
+  wordInfo: "Voici le mot. Ne le dis pas !", foolInfo: "Tu es le FOU 🤡 : fais-toi passer pour l'espion et fais-toi éliminer pour gagner seul !",
+  secret: "Ne le dis à personne... 🤫", hunt: "Voici le mot. Trouve l'espion ! 🔍", foolAlert: "Tu es le FOU ! Fais-toi éliminer 😈", next: "Cacher et passer",
+  talk: "Discussion 💬", talkInfo: "Posez des questions ou décrivez sans dire le mot. Commence : ", over: "Terminé !", toVote: "Passer au vote",
+  who: "Qui est l'espion ? 🗳️", agree: "Mettez-vous d'accord et touchez un nom.", backTalk: "Retour à la discussion",
+  wasSpy: n => "✅ " + n + " était un espion !", notSpy: n => "❌ " + n + " n'était pas un espion", more: "Il reste un espion parmi vous...", cont: "Continuer",
+  caught: n => "✅ " + n + " est démasqué !", last: "Dernière chance : l'espion dit le mot à voix haute.", reveal: "Révéler le mot", wordIs: "Le mot est",
+  knew: "L'espion a-t-il trouvé ?", yesKnew: "Oui, trouvé", noKnew: "Non, raté", whyKnew: "L'espion a trouvé le mot.", whyCaught: "Tous les espions sont démasqués.",
+  whyWas: n => n + " était un espion.", whyNot: n => n + " n'était pas un espion.", whyFool: n => n + " était le fou, c'est ce qu'il voulait !",
+  winTitle: "🎉 Vous avez gagné !", loseTitle: "🕵️ L'espion a gagné !", foolTitle: "🤡 Le fou a gagné !", spiesAre: "Espion(s) : ", wordWas: "Le mot : ",
+  again: "Rejouer avec le même groupe", lobby: "↩ Retour au lobby", sure: "Touchez encore pour confirmer ✔",
+  cats: ["Lieux","Nourriture","Animaux","Objets"],
+  words: [["Hammam","Marché","École","Hôpital","Plage","Mosquée","Café","Gare","Stade","Mariage","Cinéma","Restaurant"],
+    ["Couscous","Tajine","Pastilla","Harira","Msemen","Chebakia","Rfissa","Zaalouk","Sardine","Thé","Pizza","Baghrir"],
+    ["Chat","Chien","Chameau","Lion","Éléphant","Âne","Poule","Poisson","Singe","Tortue","Tigre","Souris"],
+    ["Téléphone","Clé","Miroir","Vélo","Frigo","Chaise","Chaussure","Parapluie","Montre","Télé","Ciseaux","Oreiller"]]
+},
+en: {
+  dir: "ltr", title: "The Spy", tagline: "Which one of you?...",
+  story: "One of you is hiding... Everyone knows the secret word except them. They talk like you, laugh like you, and wait for one mistake.",
+  ready: "Will you catch them?",
+  r1: "1️⃣ Everyone checks their role in secret.", r2: "2️⃣ Describe the word without saying it.", r3: "3️⃣ Vote for the suspect. If the caught spy guesses the word, they win!",
+  go: "Let's go 🚀", sub: "Everyone knows the word except the spy. Find them!",
+  nPlayers: "How many players?", nSpies: "How many spies? (2 needs 6 players)", catLabel: "Category",
+  minsLabel: "Discussion time (minutes)", foolLabel: "Add the Fool 🤡? (4 players minimum)", no: "No", yes: "Yes",
+  soundOn: "🔊 Sound: on", soundOff: "🔇 Sound: off", namesLabel: "Names (optional, separated by commas)", namesPh: "Ahmed, Sara, Yassine...",
+  how: "❓ How to play", start: "Start game", errSpies: "2 spies need at least 6 players.", errFool: "The Fool needs at least 4 players.",
+  player: "Player", pass: "Pass the phone to", noPeek: "Nobody else looks.", show: "Show my role",
+  youSpy: "You are the SPY 🕵️", spyTitle: "SPY", spyInfo: c => "You don't have the word. Category: " + c + ". Don't get caught!",
+  wordInfo: "This is the word. Don't say it!", foolInfo: "You are the FOOL 🤡: act like the spy, get voted out, and win alone!",
+  secret: "Don't tell anyone... 🤫", hunt: "This is the word. Find the spy! 🔍", foolAlert: "You're the FOOL! Get voted out 😈", next: "Hide and pass",
+  talk: "Talk time 💬", talkInfo: "Ask or describe without saying the word. First: ", over: "Time's up!", toVote: "Go to vote",
+  who: "Who is the spy? 🗳️", agree: "Agree together and tap one name.", backTalk: "Back to talking",
+  wasSpy: n => "✅ " + n + " was a spy!", notSpy: n => "❌ " + n + " was not a spy", more: "There's still a spy among you...", cont: "Continue",
+  caught: n => "✅ " + n + " is caught!", last: "Last chance: the spy says the word out loud.", reveal: "Reveal the word", wordIs: "The word is",
+  knew: "Did the spy get it?", yesKnew: "Yes, got it", noKnew: "No, wrong", whyKnew: "The spy guessed the word.", whyCaught: "All spies are caught.",
+  whyWas: n => n + " was a spy.", whyNot: n => n + " was not a spy.", whyFool: n => n + " was the Fool, just as planned!",
+  winTitle: "🎉 You win!", loseTitle: "🕵️ The spy wins!", foolTitle: "🤡 The Fool wins!", spiesAre: "Spies: ", wordWas: "Word: ",
+  again: "Play again, same group", lobby: "↩ Back to lobby", sure: "Tap again to confirm ✔",
+  cats: ["Places","Food","Animals","Objects"],
+  words: [["Hammam","Market","School","Hospital","Beach","Mosque","Café","Train station","Stadium","Wedding","Cinema","Restaurant"],
+    ["Couscous","Tagine","Pastilla","Harira","Msemen","Chebakia","Rfissa","Zaalouk","Sardine","Mint tea","Pizza","Baghrir"],
+    ["Cat","Dog","Camel","Lion","Elephant","Donkey","Chicken","Fish","Monkey","Turtle","Tiger","Mouse"],
+    ["Phone","Key","Mirror","Bicycle","Fridge","Chair","Shoe","Umbrella","Watch","TV","Scissors","Pillow"]]
+}};
+
+let lang = "ar";
+try { lang = localStorage.getItem("ljasous-lang") || lang; } catch (e) {}
+if (!LANGS[lang]) lang = "ar";
+let T;
+function setLang(code) {
+  lang = code; T = LANGS[code];
+  try { localStorage.setItem("ljasous-lang", code); } catch (e) {}
+  document.documentElement.lang = code === "ar" ? "ar-MA" : code;
+  document.documentElement.dir = T.dir;
+}
+setLang(lang);
+
+const app = document.getElementById("app");
+let G = {}, timer = null;
+let saved = {names: "", n: 4, spies: 1, cat: 0, mins: 3, fool: 0};
+
+const rand = n => Math.floor(Math.random() * n);
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+function btn(text, fn, cls) { const b = el("button", text, cls); b.onclick = fn; return b; }
+function show(...nodes) {
+  clearInterval(timer);
+  const c = el("div", undefined, "card");
+  c.append(...nodes);
+  app.replaceChildren(c);
+  scrollTo(0, 0);
+}
+function select(values, current, labels = values) {
+  const s = el("select");
+  values.forEach((v, i) => s.add(new Option(labels[i], v)));
+  s.value = current;
+  return s;
+}
+function langBar(redraw) {
+  const bar = el("div", undefined, "langs");
+  bar.append(el("span", "🌐"));
+  [["ar","الدارجة"],["fr","Français"],["en","English"]].forEach(([code, name]) =>
+    bar.append(btn(name, () => { setLang(code); redraw(); }, code === lang ? "" : "alt")));
+  return bar;
+}
+
+function confetti() {
+  const colors = ["#7c5cff","#ffd166","#ff5d73","#4ade80","#38bdf8"];
+  for (let i = 0; i < 80; i++) {
+    const c = el("i", undefined, "confetti");
+    c.style.left = rand(100) + "vw";
+    c.style.background = colors[rand(colors.length)];
+    c.style.animationDuration = 2 + Math.random() * 2 + "s";
+    c.style.animationDelay = Math.random() + "s";
+    c.onanimationend = () => c.remove();
+    document.body.append(c);
+  }
+}
+
+let audio = null, muted = false;
+function sound(notes, type = "triangle") {
+  if (muted) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+    notes.forEach(([freq, at, len]) => {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + at;
+      o.type = type; o.frequency.value = freq;
+      g.gain.setValueAtTime(.2, t);
+      g.gain.exponentialRampToValueAtTime(.001, t + len);
+      o.connect(g); g.connect(audio.destination);
+      o.start(t); o.stop(t + len);
+    });
+  } catch (e) {}
+}
+const SFX = {
+  spy: () => sound([[110,0,.5],[104,.25,.5],[82,.5,1]], "sawtooth"),
+  word: () => sound([[523,0,.2],[659,.12,.2],[784,.24,.4]]),
+  fool: () => sound([[400,0,.1],[800,.1,.1],[300,.2,.1],[900,.3,.3]], "square"),
+  tick: () => sound([[900,0,.08]], "square"),
+  over: () => sound([[150,0,.8],[146,0,.8]], "sawtooth"),
+  win: () => sound([[523,0,.15],[659,.15,.15],[784,.3,.15],[1047,.45,.6]]),
+  lose: () => sound([[392,0,.3],[330,.3,.3],[262,.6,.8]], "sawtooth")
+};
+
+function roleAlert(spy, word, fool) {
+  SFX[spy ? "spy" : fool ? "fool" : "word"]();
+  const box = el("div"); box.id = "alert";
+  if (!spy) box.className = fool ? "gold" : "blue";
+  box.append(el("div", spy ? "🕵️" : fool ? "🤡" : "🔑", "icon"), el("div", spy ? T.spyTitle : word, "title"),
+    el("div", spy ? T.secret : fool ? T.foolAlert : T.hunt, "sub"));
+  document.body.append(box);
+  if (navigator.vibrate) navigator.vibrate(200);
+  const close = () => box.remove();
+  box.onclick = close;
+  setTimeout(close, 2600);
+}
+
+function back() {
+  let sure = false;
+  const b = btn(T.lobby, () => {
+    if (sure) return home();
+    sure = true;
+    b.textContent = T.sure;
+  }, "alt");
+  return b;
+}
+
+function intro() {
+  show(
+    el("h1", "🕵️ " + T.title), el("p", T.story), el("h2", T.ready),
+    el("p", T.r1), el("p", T.r2), el("p", T.r3),
+    btn(T.go, home),
+    btn(T.games, menu, "alt"),
+    langBar(intro)
+  );
+}
+
+function home() {
+  const n = select([3,4,5,6,7,8,9,10,11,12], saved.n);
+  const spies = select([1,2], saved.spies);
+  const cat = select([0,1,2,3], saved.cat, T.cats);
+  const mins = select([2,3,5], saved.mins);
+  const fool = select([0,1], saved.fool, [T.no, T.yes]);
+  const names = el("textarea");
+  names.rows = 3; names.value = saved.names; names.placeholder = T.namesPh;
+  const info = el("p");
+  const read = () => { saved = {names: names.value, n: +n.value, spies: +spies.value, cat: +cat.value, mins: +mins.value, fool: +fool.value}; };
+  const mute = btn(muted ? T.soundOff : T.soundOn, () => {
+    muted = !muted; mute.textContent = muted ? T.soundOff : T.soundOn; SFX.word();
+  }, "alt");
+  show(
+    el("h1", "🕵️ " + T.title), el("p", T.sub),
+    el("label", T.nPlayers), n,
+    el("label", T.nSpies), spies,
+    el("label", T.catLabel), cat,
+    el("label", T.minsLabel), mins,
+    el("label", T.foolLabel), fool,
+    mute,
+    el("label", T.namesLabel), names,
+    info,
+    btn(T.how, () => { read(); intro(); }, "alt"),
+    btn(T.start, () => {
+      read();
+      if (saved.spies === 2 && saved.n < 6) { info.textContent = T.errSpies; return; }
+      if (saved.fool && saved.n < 4) { info.textContent = T.errFool; return; }
+      start();
+    }),
+    btn(T.games, () => { read(); menu(); }, "alt"),
+    langBar(() => { read(); home(); })
+  );
+}
+
+function start() {
+  const list = saved.names.split(/[,،]/).map(s => s.trim()).filter(Boolean);
+  const players = [];
+  for (let i = 0; i < saved.n; i++) players.push({name: list[i] || T.player + " " + (i + 1), spy: false, out: false});
+  let left = saved.spies;
+  while (left) { const p = players[rand(players.length)]; if (!p.spy) { p.spy = true; left--; } }
+  while (saved.fool) { const p = players[rand(players.length)]; if (!p.spy) { p.fool = true; break; } }
+  const words = T.words[saved.cat];
+  G = {players, word: words[rand(words.length)], cat: T.cats[saved.cat]};
+  pass(0);
+}
+
+function pass(i) {
+  if (i >= G.players.length) return discuss();
+  const p = G.players[i];
+  show(
+    el("p", T.pass), el("h2", p.name), el("p", T.noPeek),
+    btn(T.show, () => (roleAlert(p.spy, G.word, p.fool), show(
+      el("h2", p.name),
+      el("div", p.spy ? T.youSpy : G.word, p.spy ? "big spy" : "big"),
+      el("p", p.spy ? T.spyInfo(G.cat) : p.fool ? T.foolInfo : T.wordInfo),
+      btn(T.next, () => pass(i + 1)),
+      back()
+    ))),
+    back()
+  );
+}
+
+function discuss() {
+  const alive = G.players.filter(p => !p.out);
+  const first = alive[rand(alive.length)];
+  const clock = el("div", saved.mins + ":00", "time");
+  show(
+    el("h2", T.talk), el("p", T.talkInfo + first.name), clock,
+    btn(T.toVote, vote), back()
+  );
+  const end = Date.now() + saved.mins * 60000;
+  let last = 0;
+  timer = setInterval(() => {
+    const s = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+    clock.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+    clock.classList.toggle("hurry", s > 0 && s <= 10);
+    if (s && s <= 10 && s !== last) { last = s; SFX.tick(); }
+    if (!s) { clearInterval(timer); clock.textContent = T.over; SFX.over(); }
+  }, 250);
+}
+
+function vote() {
+  show(
+    el("h2", T.who), el("p", T.agree),
+    ...G.players.filter(p => !p.out).map(p => btn(p.name, () => eliminate(p), "alt")),
+    btn(T.backTalk, discuss), back()
+  );
+}
+
+function eliminate(p) {
+  p.out = true;
+  if (p.fool) return end(false, T.whyFool(p.name), true);
+  const alive = G.players.filter(x => !x.out);
+  const spiesLeft = alive.filter(x => x.spy).length;
+  if (p.spy && !spiesLeft) return guess(p);
+  if (spiesLeft >= alive.length - spiesLeft) return end(false, p.spy ? T.whyWas(p.name) : T.whyNot(p.name));
+  show(
+    el("h2", p.spy ? T.wasSpy(p.name) : T.notSpy(p.name)), el("p", T.more),
+    btn(T.cont, discuss), back()
+  );
+}
+
+function guess(p) {
+  show(
+    el("h2", T.caught(p.name)), el("p", T.last),
+    btn(T.reveal, () => show(
+      el("p", T.wordIs), el("div", G.word, "big"), el("h2", T.knew),
+      btn(T.yesKnew, () => end(false, T.whyKnew)),
+      btn(T.noKnew, () => end(true, T.whyCaught), "alt"),
+      back()
+    )),
+    back()
+  );
+}
+
+function end(win, why, fool) {
+  if (win || fool) confetti();
+  SFX[win || fool ? "win" : "lose"]();
+  const spies = G.players.filter(p => p.spy).map(p => p.name).join(T.dir === "rtl" ? "، " : ", ");
+  show(
+    el("h1", fool ? T.foolTitle : win ? T.winTitle : T.loseTitle),
+    el("p", why), el("p", T.spiesAre + spies), el("p", T.wordWas + G.word),
+    btn(T.again, start),
+    btn(T.lobby, home, "alt")
+  );
+}
+
+function splash() {
+  const box = el("div"); box.id = "splash";
+  const word = el("div", undefined, "word");
+  /* l'arabe: l7orof khasshom yb9aw mlas9in */
+  (lang === "ar" ? [T.title] : [...T.title]).forEach((ch, i) => {
+    const l = el("span", ch === " " ? "\u00a0" : ch);
+    l.style.animationDelay = .6 + i * .1 + "s";
+    word.append(l);
+  });
+  box.append(el("div", "🕵️", "spyicon"), word, el("small", T.tagline));
+  document.body.append(box);
+  const close = () => {
+    if (box.classList.contains("hide")) return;
+    box.classList.add("hide");
+    setTimeout(() => { box.remove(); menu(); }, 500);
+  };
+  box.onclick = close;
+  setTimeout(close, 3000);
+}
+/* ===== l3bat khrin ===== */
+Object.assign(LANGS.ar, {
+  hub: "ألعاب القعدة", pick: "ختارو اللعبة", games: "🎮 الألعاب كاملين", light: "☀️ المود الفاتح", dark: "🌙 المود الغامق",
+  mafia: "المافيا", bomb: "القنبولة", truth: "صراحة ولا تحدي", play: "بدا",
+  mafiaInfo: "من 5 حتى 12. التيليفون هو الراوي: قراو بصوت عالي وتبعو.",
+  roles: {mafia:"المافيا 🔪", doctor:"الطبيب 💉", police:"البوليسي 👮", citizen:"مواطن 🙂"},
+  night: "الليل 🌙", sleep: "كلشي يغمض عينيه.", mafiaWake: "المافيا تفيق وتختار شكون تقتل.", docWake: "الطبيب يفيق ويختار شكون ينقذ.", polWake: "البوليسي يفيق ويختار شكون يفتش.",
+  dead: "(إلا كان هاد الدور ميت، برك على دوز)", isMafia: n => n + " من المافيا ✅", notMafia: n => n + " ماشي من المافيا ❌", cont: "كملو",
+  morning: "الصباح ☀️", died: n => "فالليل مات " + n + " 💀", saved: "حتى واحد ما مات، الطبيب دار خدمتو!", dayTalk: "هدرو وصوتو على المشكوك فيه.", skip: "ما نخرجو حتى واحد",
+  out: (n, r) => n + " خرج. كان " + r, townWin: "🎉 المواطنين ربحو!", mafiaWin: "🔪 المافيا ربحات!",
+  bombInfo: "قولو كلمة من النوع ودوزو التيليفون دغيا. لي تفرقعات عندو كيخسر!", bombStart: "💣 شعل القنبولة", bombSay: "قول ودوز:", boom: "بوووم!", boomSub: "لي عندو التيليفون خسر 😅",
+  topics: ["مدينة فالمغرب","ماكلة","حيوان","سمية ديال بنت","سمية ديال ولد","حاجة فالكوزينة","لون","دولة","حاجة فالبلاج","ماركة ديال الطوموبيل"],
+  tBtn: "صراحة 🤔", dBtn: "تحدي 🔥", choose: "دور ديالك! ختار:",
+  truths: ["شنو آخر كدبة كدبتي؟","شنو أكبر حاجة حشمتي منها؟","شكون فينا كيضحكك كثر؟","شنو الحاجة لي كتخاف منها؟","شنو كان حلمك وأنت صغير؟","شنو أغرب حاجة كليتيها؟","شنو الحاجة لي بغيتي تبدل فراسك؟","شكون آخر واحد تفرجتي فالبروفيل ديالو؟"],
+  dares: ["غني شي أغنية 20 ثانية.","قلد شي واحد من القاعدين.","شطح 15 ثانية.","هضر بالفرونسي حتى لدورك الجاي.","دير صوت ديال 3 حيوانات.","قول نكتة، وإلا ما ضحك حتى واحد عاودها.","مشي بحال العارض ديال الأزياء.","قول كلمة زوينة على كل واحد."]
+});
+Object.assign(LANGS.fr, {
+  hub: "Jeux de soirée", pick: "Choisissez un jeu", games: "🎮 Tous les jeux", light: "☀️ Mode clair", dark: "🌙 Mode sombre",
+  mafia: "Mafia", bomb: "La Bombe", truth: "Action ou vérité", play: "Commencer",
+  mafiaInfo: "De 5 à 12 joueurs. Le téléphone est le narrateur : lisez à voix haute.",
+  roles: {mafia:"Mafia 🔪", doctor:"Docteur 💉", police:"Policier 👮", citizen:"Citoyen 🙂"},
+  night: "La nuit 🌙", sleep: "Tout le monde ferme les yeux.", mafiaWake: "La mafia se réveille et choisit sa victime.", docWake: "Le docteur se réveille et choisit qui sauver.", polWake: "Le policier se réveille et choisit qui contrôler.",
+  dead: "(Si ce rôle est mort, touchez Passer)", isMafia: n => n + " est de la mafia ✅", notMafia: n => n + " n'est pas de la mafia ❌", cont: "Continuer",
+  morning: "Le matin ☀️", died: n => n + " est mort cette nuit 💀", saved: "Personne n'est mort, le docteur a bien travaillé !", dayTalk: "Discutez et votez contre un suspect.", skip: "N'éliminer personne",
+  out: (n, r) => n + " est éliminé. Son rôle : " + r, townWin: "🎉 Les citoyens gagnent !", mafiaWin: "🔪 La mafia gagne !",
+  bombInfo: "Dites un mot du thème et passez vite le téléphone. Celui chez qui ça explose perd !", bombStart: "💣 Allumer la bombe", bombSay: "Dites et passez :", boom: "BOUM !", boomSub: "Celui qui tient le téléphone a perdu 😅",
+  topics: ["Une ville du Maroc","Un plat","Un animal","Un prénom de fille","Un prénom de garçon","Un objet de cuisine","Une couleur","Un pays","Un objet de plage","Une marque de voiture"],
+  tBtn: "Vérité 🤔", dBtn: "Action 🔥", choose: "À toi ! Choisis :",
+  truths: ["Quel est ton dernier mensonge ?","Ton plus grand moment de honte ?","Qui te fait le plus rire ici ?","De quoi as-tu peur ?","Ton rêve d'enfant ?","La chose la plus bizarre que tu aies mangée ?","Que changerais-tu chez toi ?","Le dernier profil que tu as regardé ?"],
+  dares: ["Chante pendant 20 secondes.","Imite quelqu'un du groupe.","Danse pendant 15 secondes.","Parle anglais jusqu'à ton prochain tour.","Imite 3 animaux.","Raconte une blague, recommence si personne ne rit.","Défile comme un mannequin.","Dis un compliment à chacun."]
+});
+Object.assign(LANGS.en, {
+  hub: "Party games", pick: "Pick a game", games: "🎮 All games", light: "☀️ Light mode", dark: "🌙 Dark mode",
+  mafia: "Mafia", bomb: "The Bomb", truth: "Truth or Dare", play: "Start",
+  mafiaInfo: "5 to 12 players. The phone is the narrator: read it out loud.",
+  roles: {mafia:"Mafia 🔪", doctor:"Doctor 💉", police:"Police 👮", citizen:"Citizen 🙂"},
+  night: "Night 🌙", sleep: "Everyone close your eyes.", mafiaWake: "Mafia, wake up and choose a victim.", docWake: "Doctor, wake up and choose who to save.", polWake: "Police, wake up and choose who to check.",
+  dead: "(If this role is dead, tap Skip)", isMafia: n => n + " is mafia ✅", notMafia: n => n + " is not mafia ❌", cont: "Continue",
+  morning: "Morning ☀️", died: n => n + " died last night 💀", saved: "Nobody died, the doctor did it!", dayTalk: "Talk and vote for a suspect.", skip: "Eliminate nobody",
+  out: (n, r) => n + " is out. Role: " + r, townWin: "🎉 The town wins!", mafiaWin: "🔪 The mafia wins!",
+  bombInfo: "Say a word from the topic and pass the phone fast. Whoever holds it when it blows loses!", bombStart: "💣 Light the bomb", bombSay: "Say one and pass:", boom: "BOOM!", boomSub: "Whoever holds the phone loses 😅",
+  topics: ["A city in Morocco","A food","An animal","A girl's name","A boy's name","Something in a kitchen","A colour","A country","Something at the beach","A car brand"],
+  tBtn: "Truth 🤔", dBtn: "Dare 🔥", choose: "Your turn! Choose:",
+  truths: ["What was your last lie?","Your most embarrassing moment?","Who here makes you laugh the most?","What are you afraid of?","Your childhood dream?","Weirdest thing you've eaten?","What would you change about yourself?","Whose profile did you last check?"],
+  dares: ["Sing for 20 seconds.","Imitate someone here.","Dance for 15 seconds.","Speak French until your next turn.","Do 3 animal sounds.","Tell a joke, retry if nobody laughs.","Walk like a model.","Give everyone a compliment."]
+});
+
+let theme = "dark";
+try { theme = localStorage.getItem("ljasous-theme") || theme; } catch (e) {}
+function setTheme(t) {
+  theme = t; document.documentElement.dataset.theme = t;
+  try { localStorage.setItem("ljasous-theme", t); } catch (e) {}
+}
+setTheme(theme);
+const pickOne = a => a[rand(a.length)];
+const themeBtn = redraw => btn(theme === "dark" ? T.light : T.dark, () => { setTheme(theme === "dark" ? "light" : "dark"); redraw(); }, "alt");
+
+function menu() {
+  show(
+    el("h1", "🎮 " + T.hub), el("p", T.pick),
+    btn(T.party, () => party()),
+    btn("🕵️ " + T.title, intro),
+    btn("🔪 " + T.mafia, mafiaHome),
+    btn("💣 " + T.bomb, bombHome),
+    btn("🔥 " + T.truth, truthHome),
+    themeBtn(menu),
+    langBar(menu)
+  );
+}
+
+function leave(fn) {
+  let sure = false;
+  const b = btn(T.games, () => { if (sure) return fn(); sure = true; b.textContent = T.sure; }, "alt");
+  return b;
+}
+
+/* --- Mafia --- */
+let M = {}, mSaved = {n: 6, names: ""};
+function mafiaHome() {
+  const n = select([5,6,7,8,9,10,11,12], mSaved.n);
+  const names = el("textarea"); names.rows = 3; names.value = mSaved.names; names.placeholder = T.namesPh;
+  show(el("h1", "🔪 " + T.mafia), el("p", T.mafiaInfo), el("label", T.nPlayers), n, el("label", T.namesLabel), names,
+    btn(T.play, () => { mSaved = {n: +n.value, names: names.value}; mafiaStart(); }),
+    btn(T.games, menu, "alt"));
+}
+function mafiaStart() {
+  const list = mSaved.names.split(/[,،]/).map(s => s.trim()).filter(Boolean);
+  const count = mSaved.n;
+  const roles = Array(count >= 10 ? 3 : count >= 7 ? 2 : 1).fill("mafia").concat("doctor", "police");
+  while (roles.length < count) roles.push("citizen");
+  for (let i = roles.length - 1; i > 0; i--) { const j = rand(i + 1); [roles[i], roles[j]] = [roles[j], roles[i]]; }
+  M = {players: roles.map((role, i) => ({name: list[i] || T.player + " " + (i + 1), role, out: false}))};
+  mafiaPass(0);
+}
+function mafiaPass(i) {
+  if (i >= M.players.length) return night();
+  const p = M.players[i];
+  show(el("p", T.pass), el("h2", p.name), el("p", T.noPeek),
+    btn(T.show, () => show(el("h2", p.name), el("div", T.roles[p.role], "big"), btn(T.next, () => mafiaPass(i + 1)), leave(menu))),
+    leave(menu));
+}
+const living = () => M.players.filter(p => !p.out);
+function step(text, list, pick, skippable) {
+  show(el("h2", T.night), el("p", T.sleep), el("p", text),
+    ...list.map(p => btn(p.name, () => pick(p), "alt")),
+    ...(skippable ? [el("p", T.dead), btn(T.next, () => pick(null))] : []),
+    leave(menu));
+}
+function night() {
+  step(T.mafiaWake, living().filter(p => p.role !== "mafia"), victim =>
+    step(T.docWake, living(), save =>
+      step(T.polWake, living().filter(p => p.role !== "police"), check => {
+        const morning = () => {
+          const died = victim !== save;
+          if (died) victim.out = true;
+          if (!mafiaOver()) day(died ? T.died(victim.name) : T.saved);
+        };
+        if (!check || !living().some(p => p.role === "police")) return morning();
+        show(el("h2", check.role === "mafia" ? T.isMafia(check.name) : T.notMafia(check.name)), btn(T.cont, morning));
+      }, true), true));
+}
+function day(news) {
+  show(el("h2", T.morning), el("p", news), el("p", T.dayTalk),
+    ...living().map(p => btn(p.name, () => {
+      p.out = true;
+      if (!mafiaOver()) show(el("h2", T.out(p.name, T.roles[p.role])), btn(T.cont, night), leave(menu));
+    }, "alt")),
+    btn(T.skip, night), leave(menu));
+}
+function mafiaOver() {
+  const bad = living().filter(p => p.role === "mafia").length;
+  const good = living().length - bad;
+  if (bad && bad < good) return false;
+  const win = !bad;
+  confetti(); SFX.win();
+  show(el("h1", win ? T.townWin : T.mafiaWin),
+    ...M.players.map(p => el("p", p.name + " : " + T.roles[p.role])),
+    btn(T.again, mafiaStart), btn(T.games, menu, "alt"));
+  return true;
+}
+
+/* --- L9enbola --- */
+function bombHome() {
+  show(el("h1", "💣 " + T.bomb), el("p", T.bombInfo), btn(T.bombStart, bombRun), btn(T.games, menu, "alt"));
+}
+function bombRun() {
+  const total = 15000 + rand(30000), end = Date.now() + total;
+  const icon = el("div", "💣", "bomb");
+  show(el("p", T.bombSay), el("div", pickOne(T.topics), "big"), icon, leave(menu));
+  const tick = () => {
+    const left = end - Date.now();
+    if (left <= 0) return boom();
+    SFX.tick();
+    timer = setTimeout(tick, Math.min(left, 180 + 820 * left / total));
+  };
+  tick();
+}
+function boom() {
+  SFX.over();
+  if (navigator.vibrate) navigator.vibrate(500);
+  show(el("div", "💥", "bomb"), el("h1", T.boom), el("p", T.boomSub), btn(T.bombStart, bombRun), btn(T.games, menu, "alt"));
+}
+
+/* --- Sra7a wla Ta7addi --- */
+function truthHome(text) {
+  show(el("h1", "🔥 " + T.truth),
+    typeof text === "string" ? el("div", text, "question") : el("p", T.choose),
+    btn(T.tBtn, () => truthHome(pickOne(T.truths))),
+    btn(T.dBtn, () => truthHome(pickOne(T.dares))),
+    btn(T.games, menu, "alt"));
+}
+/* ===== Party online (MQTT: kolchi kayduz mn serveur, bla WebRTC) ===== */
+Object.assign(LANGS.ar, {
+  party: "🎧 بارتي أونلاين", pName: "سميتك", create: "صاوب بارتي (أنا الهوست)", or: "ولا دخل عند صحابك:", codePh: "الكود", join: "دخل",
+  needName: "كتب سميتك هو اللول.", needCode: "الكود فيه 4.", code: "الكود ديال البارتي", share: "صيفط اللينك والكود لصحابك.", players: "اللاعبين",
+  connecting: "⏳ كنتصلو...", online: "✅ متصل، صحابك يقدرو يدخلو", joining: "⏳ كندخلو...", waitHost: "تسنى الهوست يبدا...",
+  noNet: "ما قدرتش نتصل. بدل الريزو وعاود. البارتي كتخدم غير من اللينك ديال GitHub.", noRoom: "ما لقيتش هاد البارتي. تأكد من الكود.",
+  taken: "هاد السمية كاينة ديجا.", started: "اللعبة بدات، تسنى تسالي.", full: "البارتي عامرة.", lost: "الهوست ما بقاش متصل...",
+  need3: "خاصكم 3 على الأقل.", reveal2: "👁️ برك باش تشوف دورك", voted: "صوتو", endVote: "سالي التصويت دابا", tie: "تعادل! هدرو عاود.",
+  outYou: "نتا خرجتي، تفرج وسكت 🤫", say: "يقول الكلمة.", quit: "خرج"
+});
+Object.assign(LANGS.fr, {
+  party: "🎧 Partie en ligne", pName: "Ton prénom", create: "Créer une partie (je suis l'hôte)", or: "ou rejoins tes amis :", codePh: "CODE", join: "Rejoindre",
+  needName: "Écris d'abord ton prénom.", needCode: "Le code a 4 caractères.", code: "Code de la partie", share: "Envoie le lien et le code à tes amis.", players: "Joueurs",
+  connecting: "⏳ Connexion...", online: "✅ Connecté, tes amis peuvent entrer", joining: "⏳ Entrée en cours...", waitHost: "En attente de l'hôte...",
+  noNet: "Connexion impossible. Change de réseau et réessaie. La partie en ligne marche seulement depuis le lien GitHub.", noRoom: "Partie introuvable. Vérifie le code.",
+  taken: "Ce prénom est déjà pris.", started: "La partie a commencé, attends la fin.", full: "La partie est complète.", lost: "L'hôte ne répond plus...",
+  need3: "Il faut au moins 3 joueurs.", reveal2: "👁️ Toucher pour voir ton rôle", voted: "Votes", endVote: "Clore le vote", tie: "Égalité ! Rediscutez.",
+  outYou: "Tu es éliminé, regarde en silence 🤫", say: "dit le mot.", quit: "Quitter"
+});
+Object.assign(LANGS.en, {
+  party: "🎧 Online party", pName: "Your name", create: "Create a party (I'm the host)", or: "or join your friends:", codePh: "CODE", join: "Join",
+  needName: "Type your name first.", needCode: "The code has 4 characters.", code: "Party code", share: "Send the link and code to your friends.", players: "Players",
+  connecting: "⏳ Connecting...", online: "✅ Connected, friends can join", joining: "⏳ Joining...", waitHost: "Waiting for the host...",
+  noNet: "Can't connect. Switch network and try again. Online party only works from the GitHub link.", noRoom: "Party not found. Check the code.",
+  taken: "That name is taken.", started: "Game already started, wait for the end.", full: "The party is full.", lost: "The host stopped responding...",
+  need3: "You need at least 3 players.", reveal2: "👁️ Tap to see your role", voted: "Votes", endVote: "Close the vote", tie: "Tie! Talk again.",
+  outYou: "You're out, watch quietly 🤫", say: "says the word.", quit: "Leave"
+});
+
+const MQTT_SRC = "https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js";
+const BROKERS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt"];
+let token = Math.random().toString(36).slice(2, 12);
+try { token = sessionStorage.getItem("ljasous-token") || token; sessionStorage.setItem("ljasous-token", token); } catch (e) {}
+let net = null, H = null, P = null, pName = "";
+
+function loadMqtt() {
+  if (window.mqtt) return Promise.resolve();
+  return new Promise((ok, ko) => {
+    const s = document.createElement("script"); s.src = MQTT_SRC;
+    s.onload = ok; s.onerror = () => { s.remove(); ko(); };
+    document.head.append(s);
+  });
+}
+/* jouj serveurs f nafs l w9t: ila tah wa7ed, l akhor kaykhdem */
+function openNet(topic, onMsg, onUp) {
+  const n = net = {clients: [], send(t, data) { this.clients.forEach(c => c.connected && c.publish(t, JSON.stringify(data), {qos: 1})); }};
+  return loadMqtt().then(() => {
+    if (net !== n) return;
+    n.clients = BROKERS.map(url => {
+      const c = window.mqtt.connect(url, {connectTimeout: 8000, reconnectPeriod: 3000});
+      c.on("connect", () => c.subscribe(topic, {qos: 1}, err => { if (!err && net === n) onUp(); }));
+      c.on("message", (t, m) => { if (net !== n) return; let d; try { d = JSON.parse(m); } catch (e) { return; } onMsg(d); });
+      c.on("error", () => {});
+      return c;
+    });
+  });
+}
+function closeNet() {
+  if (side) { side.box.remove(); side = null; }
+  if (H) H.players.slice(1).forEach(p => toPlayer(p, {t: "bye"}));
+  if (P && net) net.send(P.up, {t: "leave", token});
+  const old = net; net = null;
+  if (H) { clearInterval(H.beat); H = null; }
+  if (P) { clearInterval(P.beat); P = null; }
+  if (old) setTimeout(() => old.clients.forEach(c => c.end()), 300);
+}
+const room = code => "ljasous-h90/v2/" + code;
+const exit = (msg) => { closeNet(); party(msg); };
+const quitBtn = () => { let sure = false; const b = btn(T.quit, () => { if (sure) return exit(); sure = true; b.textContent = T.sure; }, "alt"); return b; };
+
+function party(msg) {
+  const name = el("input"); name.maxLength = 16; name.value = pName; name.placeholder = T.pName;
+  const code = el("input"); code.maxLength = 4; code.placeholder = T.codePh; code.autocapitalize = "characters";
+  const info = el("p", typeof msg === "string" ? msg : "");
+  const ready = () => { pName = name.value.trim(); if (!pName) info.textContent = T.needName; return !!pName; };
+  show(el("h1", T.party), name,
+    btn(T.create, () => ready() && createParty()),
+    el("p", T.or), code,
+    btn(T.join, () => {
+      const c = code.value.trim().toUpperCase();
+      if (c.length !== 4) { info.textContent = T.needCode; return; }
+      if (ready()) joinParty(c);
+    }),
+    info, btn(T.games, menu, "alt"));
+}
+
+/* ---- classement + chat: barra mn l carte bach l kteba ma tms7ch ---- */
+Object.assign(LANGS.ar, {board: "🏆 الترتيب", chat: "💬 الشات", chatPh: "كتب هنا...", send: "صيفط"});
+Object.assign(LANGS.fr, {board: "🏆 Classement", chat: "💬 Chat", chatPh: "Écris ici...", send: "Envoyer"});
+Object.assign(LANGS.en, {board: "🏆 Leaderboard", chat: "💬 Chat", chatPh: "Type here...", send: "Send"});
+let side = null;
+function updateSide(v) {
+  if (!side || !side.box.isConnected) {
+    const box = el("aside", undefined, "card side");
+    const board = el("div"), log = el("div", undefined, "log"), input = el("input"), form = el("form");
+    const title = el("h2"), go = el("button");
+    input.maxLength = 120;
+    form.append(input, go);
+    form.onsubmit = e => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      const id = Math.random().toString(36).slice(2);
+      if (H) addChat(H.players[0], text, id);
+      else if (P && net) net.send(P.up, {t: "chat", text, id, token});
+      input.value = "";
+    };
+    box.append(board, title, log, form);
+    document.body.append(box);
+    side = {box, board, log, input, title, go, last: ""};
+  }
+  side.title.textContent = T.chat;
+  side.input.placeholder = T.chatPh;
+  side.go.textContent = T.send;
+  side.board.replaceChildren(el("h2", T.board), ...v.scores.map(([name, pts], i) =>
+    el("p", (["🥇","🥈","🥉"][i] || i + 1 + ".") + " " + name + " : " + pts)));
+  const key = JSON.stringify(v.chat);
+  if (key !== side.last) {
+    side.last = key;
+    side.log.replaceChildren(...v.chat.map(([name, text]) => { const p = el("p", name + " : " + text); p.dir = "auto"; return p; }));
+    side.log.scrollTop = side.log.scrollHeight;
+  }
+}
+function addChat(p, text, id) {
+  text = String(text || "").trim().slice(0, 120);
+  if (!text || H.seen.has(id)) return; /* kol message kayji mrtayn (jouj serveurs) */
+  H.seen.add(id);
+  H.chat = H.chat.concat([[p.name, text]]).slice(-20);
+  sync();
+}
+
+/* ---- host ---- */
+function createParty() {
+  const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const code = Array.from({length: 4}, () => abc[rand(abc.length)]).join("");
+  H = {code, phase: "lobby", cat: 0, spies: 1, fool: 0, mins: 3, note: null, up: false, failed: false, seq: Date.now(), round: 0, chat: [], seen: new Set(),
+       players: [{token, name: pName}]};
+  const host = H;
+  hostRender(); /* l code kayban dghya */
+  const fail = () => { if (H === host && !H.up) { H.failed = true; hostRender(); } };
+  openNet(room(code) + "/h", hostReceive, () => { if (H === host) { H.up = true; H.failed = false; sync(); } }).catch(fail);
+  setTimeout(fail, 12000);
+}
+const toPlayer = (p, data) => net && net.send(room(H.code) + "/p/" + p.token, data);
+function hostReceive(d) {
+  if (!H || !d || typeof d.token !== "string" || d.token === token) return;
+  let p = H.players.find(x => x.token === d.token);
+  if (d.t === "join") {
+    const name = String(d.name || "").trim().slice(0, 16);
+    if (!name) return;
+    if (!p) {
+      const no = why => net.send(room(H.code) + "/p/" + d.token, {t: "no", why});
+      if (H.players.some(x => x.name.toLowerCase() === name.toLowerCase())) return no("taken");
+      if (H.phase !== "lobby") return no("started");
+      if (H.players.length >= 12) return no("full");
+      H.players.push({token: d.token, name});
+      return sync();
+    }
+    return toPlayer(p, {t: "view", v: viewFor(p)});
+  }
+  if (!p) return;
+  if (d.t === "ping") toPlayer(p, {t: "view", v: viewFor(p)});
+  if (d.t === "chat") addChat(p, d.text, String(d.id));
+  if (d.t === "vote" && d.round === H.round) castVote(p, d.id);
+  if (d.t === "leave" && H.phase === "lobby") { H.players = H.players.filter(x => x !== p); sync(); }
+}
+const alivePlayers = () => H.players.filter(p => !p.out);
+function startOnline() {
+  const n = H.players.length;
+  H.note = null;
+  if (n < 3) H.note = ["need3"]; else if (H.spies === 2 && n < 6) H.note = ["errSpies"]; else if (H.fool && n < 4) H.note = ["errFool"];
+  if (H.note) return sync();
+  H.players.forEach(p => { p.spy = p.fool = p.out = false; });
+  let left = H.spies;
+  while (left) { const p = pickOne(H.players); if (!p.spy) { p.spy = true; left--; } }
+  while (H.fool) { const p = pickOne(H.players); if (!p.spy) { p.fool = true; break; } }
+  H.word = rand(LANGS.ar.words[H.cat].length); /* kol wa7ed kaychouf lkelma b logha dyalo */
+  talk(["talkInfo", pickOne(H.players).name]);
+}
+function talk(note) { H.phase = "talk"; H.note = note; H.votes = {}; H.end = Date.now() + H.mins * 60000; sync(); }
+function openVote() { H.phase = "vote"; H.votes = {}; H.round++; sync(); }
+function castVote(voter, id) {
+  if (H.phase !== "vote" || voter.out) return;
+  const target = H.players[id];
+  if (!target || target.out || target === voter) return;
+  H.votes[H.players.indexOf(voter)] = id;
+  if (Object.keys(H.votes).length >= alivePlayers().length) tally(); else sync();
+}
+function tally() {
+  const count = {};
+  Object.values(H.votes).forEach(id => count[id] = (count[id] || 0) + 1);
+  const max = Math.max(0, ...Object.values(count));
+  const top = Object.keys(count).filter(id => count[id] === max);
+  if (top.length !== 1) return talk(["tie"]);
+  const p = H.players[+top[0]];
+  p.out = true;
+  if (p.fool) return finish("fool", ["whyFool", p.name]);
+  const alive = alivePlayers(), bad = alive.filter(x => x.spy).length;
+  if (p.spy && !bad) { H.phase = "guess"; H.note = [null, p.name]; return sync(); }
+  if (bad >= alive.length - bad) return finish("lose", [p.spy ? "whyWas" : "whyNot", p.name]);
+  talk([p.spy ? "wasSpy" : "notSpy", p.name]);
+}
+function finish(result, note) {
+  /* points: l bari2in 1, ljasous 2, l'7ma9 3 */
+  H.players.forEach(p => {
+    const pts = result === "fool" ? (p.fool ? 3 : 0) : result === "lose" ? (p.spy ? 2 : 0) : (!p.spy && !p.fool ? 1 : 0);
+    p.points = (p.points || 0) + pts;
+  });
+  H.phase = "end"; H.result = result; H.note = note; sync(); }
+function toRoom() { H.players.forEach(p => p.out = false); H.phase = "lobby"; H.note = null; sync(); }
+
+function viewFor(p) {
+  const v = {seq: H.seq, phase: H.phase, code: H.code, note: H.note, me: H.players.indexOf(p), out: !!p.out, round: H.round,
+             players: H.players.map(x => ({name: x.name, out: !!x.out})),
+             chat: H.chat, scores: H.players.map(x => [x.name, x.points || 0]).sort((a, b) => b[1] - a[1])};
+  if (H.phase === "talk" || H.phase === "vote") Object.assign(v, {spy: !!p.spy, fool: !!p.fool, cat: H.cat, word: p.spy ? null : H.word});
+  if (H.phase === "talk") v.left = Math.max(0, Math.ceil((H.end - Date.now()) / 1000));
+  if (H.phase === "vote") Object.assign(v, {voted: H.votes[v.me] ?? null, total: Object.keys(H.votes).length});
+  if (H.phase === "end") Object.assign(v, {result: H.result, cat: H.cat, word: H.word, spies: H.players.filter(x => x.spy).map(x => x.name)});
+  return v;
+}
+function sync() {
+  H.seq++;
+  H.players.slice(1).forEach(p => toPlayer(p, {t: "view", v: viewFor(p)}));
+  hostRender();
+}
+function hostRender() { render(viewFor(H.players[0])); }
+
+/* ---- la3ib ---- */
+function joinParty(code) {
+  const me = P = {up: room(code) + "/h", seen: 0, seq: 0, key: "", start: Date.now()};
+  show(el("h2", T.joining), quitBtn());
+  const hello = () => net && net.send(me.up, {t: "join", name: pName, token});
+  openNet(room(code) + "/p/" + token, d => {
+    if (P !== me) return;
+    if (d.t === "no") return exit(T[d.why]);
+    if (d.t === "bye") return exit(T.lost);
+    if (d.t !== "view" || d.v.seq < me.seq) return;
+    me.seq = d.v.seq; me.seen = Date.now();
+    render(d.v);
+  }, hello).catch(() => { if (P === me) exit(T.noNet); });
+  let ticks = 0;
+  me.beat = setInterval(() => {
+    if (P !== me || !net) return;
+    const connected = net.clients.some(c => c.connected);
+    if (!me.seen) {
+      hello();
+      if (Date.now() - me.start > 15000) exit(connected ? T.noRoom : T.noNet);
+    } else {
+      if (++ticks % 2 === 0) net.send(me.up, {t: "ping", token});
+      if (Date.now() - me.seen > 40000) exit(T.lost);
+    }
+  }, 2000);
+}
+
+/* ---- l'écran ---- */
+let shownKey = "", shownCard = null;
+function render(v) {
+  const host = !!H;
+  updateSide(v);
+  /* seq w left ma kaydkhlouch: bach ma nrsmouch l page bla fayda */
+  const key = JSON.stringify([v, lang, host && [H.up, H.failed]], (k, x) => k === "seq" || k === "left" || k === "chat" || k === "scores" ? undefined : x);
+  if (key === shownKey && shownCard && shownCard.isConnected) return;
+  shownKey = key;
+  const draw = (...nodes) => { show(...nodes, quitBtn()); shownCard = app.firstChild; };
+  const note = n => !n || !n[0] ? "" : n[0] === "talkInfo" ? T.talkInfo + n[1] : typeof T[n[0]] === "function" ? T[n[0]](n[1]) : T[n[0]];
+  const word = () => T.words[v.cat][v.word];
+  const role = () => btn(T.reveal2, () => roleAlert(v.spy, v.spy ? "" : word(), v.fool), "alt");
+
+  if (v.phase === "lobby") {
+    const nodes = [el("p", T.code), el("div", v.code, "big code"), el("p", T.share),
+      el("h2", T.players + ": " + v.players.length), el("p", v.players.map(p => p.name).join(" • "))];
+    if (host) {
+      const field = (label, key, values, labels) => {
+        const s = select(values, H[key], labels); s.onchange = () => H[key] = +s.value;
+        return [el("label", label), s];
+      };
+      nodes.push(el("p", H.up ? T.online : H.failed ? T.noNet : T.connecting),
+        ...field(T.catLabel, "cat", [0,1,2,3], T.cats), ...field(T.nSpies, "spies", [1,2]),
+        ...field(T.minsLabel, "mins", [2,3,5]), ...field(T.foolLabel, "fool", [0,1], [T.no, T.yes]),
+        el("p", note(v.note)), btn(T.start, startOnline));
+    } else nodes.push(el("p", T.waitHost));
+    return draw(...nodes);
+  }
+  if (v.phase === "talk") {
+    const fmt = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+    const clock = el("div", fmt(v.left), "time");
+    draw(el("h2", T.talk), el("p", note(v.note)), role(), clock, ...(v.out ? [el("p", T.outYou)] : []),
+      ...(host ? [btn(T.toVote, openVote), btn(T.lobby, toRoom, "alt")] : []));
+    const end = Date.now() + v.left * 1000;
+    let last = 0;
+    timer = setInterval(() => {
+      const s = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+      clock.textContent = s ? fmt(s) : T.over;
+      clock.classList.toggle("hurry", s > 0 && s <= 10);
+      if (s && s <= 10 && s !== last) { last = s; SFX.tick(); }
+      if (!s) { clearInterval(timer); SFX.over(); }
+    }, 250);
+    return;
+  }
+  if (v.phase === "vote") {
+    const nodes = [el("h2", T.who), role(), el("p", T.voted + ": " + v.total + " / " + v.players.filter(p => !p.out).length)];
+    if (v.out) nodes.push(el("p", T.outYou));
+    else v.players.forEach((p, i) => {
+      if (p.out || i === v.me) return;
+      nodes.push(btn((v.voted === i ? "✔ " : "") + p.name,
+        () => host ? castVote(H.players[0], i) : net.send(P.up, {t: "vote", id: i, round: v.round, token}), v.voted === i ? "" : "alt"));
+    });
+    if (host) nodes.push(btn(T.endVote, tally), btn(T.lobby, toRoom, "alt"));
+    return draw(...nodes);
+  }
+  if (v.phase === "guess") {
+    const nodes = [el("h2", T.caught(v.note[1])), el("p", v.note[1] + " " + T.say)];
+    if (host) nodes.push(btn(T.yesKnew, () => finish("lose", ["whyKnew"])), btn(T.noKnew, () => finish("win", ["whyCaught"]), "alt"), btn(T.lobby, toRoom, "alt"));
+    return draw(...nodes);
+  }
+  if (v.result !== "lose") confetti();
+  SFX[v.result === "lose" ? "lose" : "win"]();
+  draw(el("h1", v.result === "fool" ? T.foolTitle : v.result === "win" ? T.winTitle : T.loseTitle),
+    el("p", note(v.note)), el("p", T.spiesAre + v.spies.join(", ")), el("p", T.wordWas + word()),
+    ...(host ? [btn(T.again, startOnline), btn(T.lobby, toRoom, "alt")] : [el("p", T.waitHost)]));
+}
+menu();
+splash();
+</script>
+</body>
+</html>
